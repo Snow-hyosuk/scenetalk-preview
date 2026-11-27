@@ -1,5 +1,5 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
-<title>장면으로 배우는 생활영어 82</title>
+<title>장면으로 배우는 영어 82</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans+KR:wght@400;500;600&family=IBM+Plex+Mono:wght@400&display=swap">
@@ -144,7 +144,7 @@ h1{font-family:var(--f-display);font-weight:700;font-size:22px;line-height:1.2;m
 
 <div class="wrap" id="app">
   <div class="appbar">
-    <span class="brand">장면으로 배우는 생활영어</span>
+    <span class="brand">장면으로 배우는 영어</span>
     <span class="badge" id="tutBadge" hidden>튜터 보기</span>
     <button class="menubtn" id="menuBtn" aria-expanded="false" aria-controls="menu" aria-label="미리보기 설정">⋯</button>
   </div>
@@ -201,6 +201,8 @@ const STEP_KO = {notice:"관찰", describe:"묘사", say:"발화", act:"연기"}
 const STEP_EN = {notice:"Notice", describe:"Describe", say:"What would you say?", act:"Act it out"};
 const PHASE_KO = {warmup:"워밍업", scene:"장면 토크", roletalk:"롤토크", wrap:"마무리"};
 const S = {i:0, open:1, reveal:false, tutor:false, l1:"ko", view:"lesson", done:{}};
+const TRAVEL_EXTRA = ["SH09","SV04","LS09","LS10"];
+const GROUP = m => (["AP","HT","TR"].includes(m.situation_id.slice(0,2)) || TRAVEL_EXTRA.includes(m.situation_id)) ? "여행 영어" : "일상 영어";
 const $ = s => document.querySelector(s);
 const esc = s => (s==null?"":String(s)).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const tr = o => S.l1==="off"||!o ? "" : (o[S.l1]||"");
@@ -279,7 +281,7 @@ function render(){
 }
 function renderInner(){
   document.body.classList.toggle("nol1", S.l1==="off");
-  $("#eyebrow").textContent = S.tutor ? `SCENE TALK · ${M.situation_id} · ${M.level} · ${M.session_minutes}분 · ${M.topic_code}` : `${M.level} · ${M.session_minutes}분 수업`;
+  $("#eyebrow").textContent = S.tutor ? `SCENE TALK · ${M.situation_id} · ${M.level} · ${M.session_minutes}분 · ${M.topic_code}` : `${GROUP(M)} · ${M.level} · ${M.session_minutes}분 수업`;
   document.body.classList.toggle("stu", !S.tutor); $("#tutBadge").hidden = !S.tutor;
   $("#title").textContent = S.l1==="off" ? M.topic_i18n.en : (M.topic_i18n[S.l1]||M.topic_i18n.en);
   $("#titleEn").textContent = S.l1==="off" ? "" : M.topic_i18n.en;
@@ -327,7 +329,7 @@ $("#l1sel").onchange=e=>{S.l1=e.target.value; render();};
 document.addEventListener("keydown",e=>{ if(e.target.tagName==="SELECT") return; if(e.key==="ArrowRight")go(1); if(e.key==="ArrowLeft")go(-1);});
 IMGS = IMG_ALL[M.situation_id] || {};
 const ts = $("#topicSel");
-ts.innerHTML = ALL.map((t,k)=>`<option value="${k}"${k===PICK?" selected":""}>${esc(t.json.meta.situation_id)} · ${esc(t.json.meta.level)} · ${esc(t.json.meta.topic_i18n.ko)}</option>`).join("");
+ts.innerHTML = ALL.map((t,k)=>`<option value="${k}"${k===PICK?" selected":""}>${esc(GROUP(t.json.meta))} · ${esc(t.json.meta.situation_id)} · ${esc(t.json.meta.level)} · ${esc(t.json.meta.topic_i18n.ko)}</option>`).join("");
 ts.onchange = e => { location.hash = encodeURIComponent(ALL[+e.target.value].json.meta.topic_code); location.reload(); };
 render();
 </script>
